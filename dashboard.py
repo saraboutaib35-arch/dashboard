@@ -14,6 +14,21 @@ st.title("Dashboard – Signalements de cyberviolence")
 df = get_data()
 df_f = sidebar_filters(df)
 
+
+all_ages = sorted(df["age"].dropna().unique().tolist())
+all_genres = sorted(df["genre"].dropna().unique().tolist())
+selected_ages = st.session_state.get("filter_age", all_ages)
+selected_genres = st.session_state.get("filter_genre", all_genres)
+
+active_filters = []
+if selected_ages and len(selected_ages) < len(all_ages):
+    active_filters.append(f"**Âge :** {', '.join(str(a) for a in selected_ages)}")
+if selected_genres and len(selected_genres) < len(all_genres):
+    active_filters.append(f"**Genre :** {', '.join(str(g) for g in selected_genres)}")
+
+if active_filters:
+    st.info("🔎 Filtres actifs — " + "  |  ".join(active_filters))
+
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Signalements (total)", len(df))
 col2.metric("Age", df_f["age"].nunique())
@@ -192,6 +207,3 @@ def render_section_2():
 
 RENDERERS = {1: render_section_1, 2: render_section_2}
 RENDERERS[st.session_state["active_section"]]()
-
-
-
