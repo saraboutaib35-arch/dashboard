@@ -17,23 +17,37 @@ df_f = sidebar_filters(df)
 
 all_ages = sorted(df["age"].dropna().unique().tolist())
 all_genres = sorted(df["genre"].dropna().unique().tolist())
+all_plateformes = sorted(df["plateforme"].dropna().unique().tolist())
+
 selected_ages = st.session_state.get("filter_age", all_ages)
 selected_genres = st.session_state.get("filter_genre", all_genres)
+selected_plateformes = st.session_state.get("filter_plateforme", all_plateformes)
 
-active_filters = []
-if selected_ages and len(selected_ages) < len(all_ages):
-    active_filters.append(f"**Âge :** {', '.join(str(a) for a in selected_ages)}")
-if selected_genres and len(selected_genres) < len(all_genres):
-    active_filters.append(f"**Genre :** {', '.join(str(g) for g in selected_genres)}")
 
-if active_filters:
-    st.info("🔎 Filtres actifs — " + "  |  ".join(active_filters))
+
+
+
+def render_filter_column(col, label, selected, all_values):
+    values = selected if selected else all_values
+    lines = "<br>".join(str(v).upper() for v in values)
+    col.markdown(
+        f"""
+        <div style="font-size:0.875rem;color:rgba(49,51,63,0.6);margin-bottom:2px;">
+            {label}
+        </div>
+        <div style="font-size:1.05rem;font-weight:600;line-height:1.6;">
+            {lines}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Signalements (total)", len(df))
-col2.metric("Age", df_f["age"].nunique())
-col3.metric("Genres ", df_f["genre"].nunique())
-col4.metric("Plateformes ", df_f["plateforme"].nunique())
+render_filter_column(col2, "Âge", selected_ages, all_ages)
+render_filter_column(col3, "Genres", selected_genres, all_genres)
+render_filter_column(col4, "Plateformes", selected_plateformes, all_plateformes)
 
 st.markdown("---")
 
