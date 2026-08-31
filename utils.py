@@ -13,7 +13,7 @@ def _read_excel(file_or_path):
 
 
 def get_data():
-    """Loads the report dataset once per session (from disk, or via upload)."""
+   
     if "df_raw" in st.session_state:
         return st.session_state["df_raw"]
 
@@ -37,11 +37,6 @@ def get_data():
 
 
 def sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
-    """Renders the two global filters (âge + genre) and returns the filtered df.
-
-    Because the widgets use fixed session_state keys, the selection made in one
-    section is automatically remembered when the user switches section.
-    """
     st.sidebar.header("🔎 Filtres")
 
     ages = sorted(df["age"].dropna().unique().tolist())
@@ -60,17 +55,27 @@ def sidebar_filters(df: pd.DataFrame) -> pd.DataFrame:
         key="filter_genre",
     )
 
+    plateformes = sorted(df["plateforme"].dropna().unique().tolist())
+    selected_plateformes = st.sidebar.multiselect(
+        "Plateforme",
+        options=plateformes,
+        default=st.session_state.get("filter_plateforme", plateformes),
+        key="filter_plateforme",
+    )
+
     df_f = df.copy()
     if selected_ages:
         df_f = df_f[df_f["age"].isin(selected_ages)]
     if selected_genres:
         df_f = df_f[df_f["genre"].isin(selected_genres)]
+    if selected_plateformes:
+        df_f = df_f[df_f["plateforme"].isin(selected_plateformes)]
 
     st.sidebar.markdown("---")
     st.sidebar.caption(f"**{len(df_f)}** signalements sélectionnés sur {len(df)}")
 
-    if st.sidebar.button("♻️ Réinitialiser les filtres"):
-        for k in ["filter_age", "filter_genre"]:
+    if st.sidebar.button("Réinitialiser les filtres"):
+        for k in ["filter_age", "filter_genre", "filter_plateforme"]:
             st.session_state.pop(k, None)
         st.rerun()
 
