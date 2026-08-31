@@ -1,3 +1,5 @@
+
+  
 import streamlit as st
 from streamlit_echarts import st_echarts
 
@@ -32,7 +34,7 @@ def render_filter_column(col, label, selected, all_values):
     lines = "<br>".join(str(v).upper() for v in values)
     col.markdown(
         f"""
-        <div style="font-size:0.875rem;color:rgba(49,51,63,0.6);margin-bottom:2px;">
+        <div style="font-size:0.875rem;color:white(49,51,63,0.6);margin-bottom:2px;">
             {label}
         </div>
         <div style="font-size:1.05rem;font-weight:600;line-height:1.6;">
@@ -53,8 +55,7 @@ st.markdown("---")
 
 
 if "active_section" not in st.session_state:
-    st.session_state["active_section"] = 1  # 1re partie affichée par défaut
-
+    st.session_state["active_section"] = 1  
 SECTIONS = {
     1: " Vue générale",
     2: " Analyses croisées",
